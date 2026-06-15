@@ -1,7 +1,5 @@
 package rc55.mc.spitfight;
 
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -14,8 +12,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import rc55.mc.spitfight.api.data.SpitFightDataAttachmentTypes;
 import rc55.mc.spitfight.entity.SpitFightEntityTypes;
-import rc55.mc.spitfight.networking.PlayerSpitC2SPayload;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(SpitFight.MODID)
@@ -29,12 +27,14 @@ public class SpitFight {
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
     public SpitFight(IEventBus modEventBus, ModContainer modContainer) {
         SpitFightEntityTypes.init(modEventBus);
+        SpitFightDataAttachmentTypes.init(modEventBus);
 
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
 
         NeoForge.EVENT_BUS.register(this);
-        modEventBus.addListener(RegisterPayloadHandlersEvent.class, SpitFightEvents::registerServerNetworkingHandler);
+        modEventBus.addListener(SpitFightEvents::registerServerNetworkingHandler);
+        NeoForge.EVENT_BUS.addListener(SpitFightEvents::tickPlayerSpit);
         
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.COMMON, SpitFightConfig.SPEC);

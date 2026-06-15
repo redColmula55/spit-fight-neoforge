@@ -11,7 +11,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
+import rc55.mc.spitfight.SpitFightConfig;
 import rc55.mc.spitfight.api.Utils;
+import rc55.mc.spitfight.api.data.PlayerSpitData;
 import rc55.mc.spitfight.entity.SpitEntity;
 
 public record PlayerSpitC2SPayload(int strength, Vec3 vector) implements CustomPacketPayload {
@@ -38,14 +40,22 @@ public record PlayerSpitC2SPayload(int strength, Vec3 vector) implements CustomP
             final var player = context.player();
             final var world = context.player().level();
 
-            final SpitEntity spit = new SpitEntity(world, player, strength);
+            final var spitData = PlayerSpitData.get(player);
+            spitData.onStopCharging();
+            //口水不足且非创造
+            if (spitData.getSpitCount() < SpitFightConfig.PLAYER_SPIT_MIN_COUNT.getAsInt() && !player.isCreative()) {
+                player.sendOverlayMessage(Utils.Translate.of(Utils.Translate.modKey("message", "notEnoughSpit")));
+                return;
+            }
+            final SpitEntity spit = new SpitEntity(world, player, spitData.getCountForSpit(strength));
 
             double dx = vec3.x - player.getX();
             double dy = vec3.y - spit.getY();
             double dz = vec3.z - player.getZ();
-            double yo = Math.sqrt(dx * dx + dz * dz) * 0.2F;
+            double yo = Math.sqrt(dx * dx + dz * dz) * 0.05F;
             if (world instanceof ServerLevel) {
-                Projectile.spawnProjectileUsingShoot(spit, (ServerLevel) world, ItemStack.EMPTY, dx, dy + yo, dz, 1.5F, 10.0F);
+                // TODO: 准度或许可以通过某种方式更改？
+                Projectile.spawnProjectileUsingShoot(spit, (ServerLevel) world, ItemStack.EMPTY, dx, dy + yo, dz, 1.5F, 5.0F);
             }
         });
     }

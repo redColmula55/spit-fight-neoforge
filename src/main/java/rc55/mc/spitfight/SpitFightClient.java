@@ -11,16 +11,15 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.lwjgl.glfw.GLFW;
 import rc55.mc.spitfight.api.Utils;
+import rc55.mc.spitfight.client.gui.PlayerSpitBarGuiLayer;
+import rc55.mc.spitfight.client.gui.SpitToFaceEffectGuiLayer;
 import rc55.mc.spitfight.entity.SpitFightEntityTypes;
 import rc55.mc.spitfight.networking.PlayerSpitC2SPayload;
+import rc55.mc.spitfight.networking.PlayerStartChargeC2SPayload;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -33,7 +32,7 @@ public class SpitFightClient {
         // Allows NeoForge to create a config screen for this mod's configs.
         // The config screen is accessed by going to the Mods screen > clicking on your mod > clicking on config.
         // Do not forget to add translations for your config options to the en_us.json file.
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        //container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
 
     @SubscribeEvent
@@ -65,14 +64,18 @@ public class SpitFightClient {
         }
 
         if (SPIT_KEY.isDown()) {
-            if (COUNTER.addAndGet(1) > 100) {
-                //TODO: 憋气时间过长
+            if (COUNTER.addAndGet(1) == 1) {
+                //开始蓄力
+                ClientPacketDistributor.sendToServer(new PlayerStartChargeC2SPayload());
             }
         } else {
             final Player player = client.player;
-            if (COUNTER.get() != 0) {
-                //发包
-                ClientPacketDistributor.sendToServer(new PlayerSpitC2SPayload(Math.max(COUNTER.get(), 5), player.pick(50.0, 0, false).getLocation()));
+            if (COUNTER.get() > 0) {
+                //完成蓄力，发包
+                ClientPacketDistributor.sendToServer(new PlayerSpitC2SPayload(
+                        Math.max(COUNTER.get(), 5),
+                        player.pick(50.0, 0, false).getLocation()
+                ));
             }
             COUNTER.set(0);
         }
@@ -81,5 +84,11 @@ public class SpitFightClient {
     @SubscribeEvent
     public static void registerEntityRenderer(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(SpitFightEntityTypes.SPIT.get(), LlamaSpitRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void renderEffect(RegisterGuiLayersEvent event) {
+        PlayerSpitBarGuiLayer.INSTANCE.register(event);
+        SpitToFaceEffectGuiLayer.INSTANCE.register(event);
     }
 }
