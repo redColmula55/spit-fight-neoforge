@@ -1,4 +1,4 @@
-package rc55.mc.spitfight.networking;
+package rc55.mc.spitfight.networking.c2s;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;

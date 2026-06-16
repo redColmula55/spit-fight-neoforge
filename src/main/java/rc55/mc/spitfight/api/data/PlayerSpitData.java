@@ -32,6 +32,13 @@ public class PlayerSpitData implements ValueIOSerializable {
         return player.getData(SpitFightDataAttachmentTypes.PLAYER_SPIT_DATA);
     }
 
+    public static PlayerSpitData get(IAttachmentHolder holder) {
+        if (holder instanceof Player player) {
+            return get(player);
+        }
+        throw new IllegalArgumentException("Trying to access player spit data for object that is not a player!");
+    }
+
     private int spitCount = 100;
     private int chargeTick = -1;
 
@@ -71,7 +78,7 @@ public class PlayerSpitData implements ValueIOSerializable {
      * @return 吐出的口水强度
      */
     public int getCountForSpit(int chargeTick) {
-        int i = Math.min(Math.min(SpitFightConfig.PLAYER_SPIT_MIN_COUNT.getAsInt(), chargeTick), this.spitCount);
+        int i = Math.min(Math.max(SpitFightConfig.PLAYER_SPIT_MIN_COUNT.getAsInt(), chargeTick), this.spitCount);
         this.spitCount -= i;
         return i;
     }
@@ -88,6 +95,18 @@ public class PlayerSpitData implements ValueIOSerializable {
         this.chargeTick = -1;
     }
 
+    public void consumeSpit(int count) {
+        this.spitCount = Math.max(0, this.spitCount - count);
+    }
+
+    public void regenerateSpit(int count) {
+        this.spitCount = Math.min(SpitFightConfig.PLAYER_SPIT_CAPACITY.getAsInt(), this.spitCount + count);
+    }
+
+    public boolean isNotFull() {
+        return this.spitCount < SpitFightConfig.PLAYER_SPIT_CAPACITY.getAsInt();
+    }
+
     /**
      * tick方法
      * 通过事件同玩家实体刻进行
@@ -95,17 +114,22 @@ public class PlayerSpitData implements ValueIOSerializable {
      */
     public void tick() {
         if (this.isClient) return;
+        boolean modified = false;
         if (this.isCharging()) {
             this.onCharging();
             if (this.chargeTick >= SpitFightConfig.PLAYER_MAX_CHARGING_TICKS.getAsInt()) {
                 this.player.hurt(this.player.damageSources().inWall(), 1f);
             }
-        } else if (this.spitCount < SpitFightConfig.PLAYER_SPIT_CAPACITY.getAsInt()) {
+            modified = true;
+        } else if (this.isNotFull()) {
             //每秒一次
             if (this.player.level().getGameTime() % 20 != 0) return;
-            this.spitCount = Math.min(SpitFightConfig.PLAYER_SPIT_CAPACITY.getAsInt(), this.spitCount + SpitFightConfig.PLAYER_SPIT_NATURAL_REGEN_SPEED.getAsInt());
+            this.regenerateSpit(SpitFightConfig.PLAYER_SPIT_NATURAL_REGEN_SPEED.getAsInt());
+            modified = true;
         }
-        this.player.setData(SpitFightDataAttachmentTypes.PLAYER_SPIT_DATA, this);
+        if (modified) {
+            this.player.setData(SpitFightDataAttachmentTypes.PLAYER_SPIT_DATA, this);
+        }
     }
 
     public enum SyncHandler implements AttachmentSyncHandler<PlayerSpitData> {

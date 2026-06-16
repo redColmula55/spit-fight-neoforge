@@ -21,6 +21,10 @@ public class Utils {
         public static Identifier mod(String id) {
             return of(SpitFight.MODID, id);
         }
+
+        public static Identifier texture(String id) {
+            return mod(id).withPrefix("textures/").withSuffix(".png");
+        }
     }
 
     public static class Translate {

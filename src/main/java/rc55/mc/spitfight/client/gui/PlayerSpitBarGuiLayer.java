@@ -24,7 +24,7 @@ public final class PlayerSpitBarGuiLayer implements GuiLayer {
         this.id = id;
     }
 
-    public static final Identifier BAR_TEXTURE_ID = Utils.Id.mod("textures/gui/spit_bar.png");
+    public static final Identifier BAR_TEXTURE_ID = Utils.Id.texture("gui/spit_bar");
     public static final int BAR_WIDTH = 182;
     public static final int BAR_HEIGHT = 5;
 
@@ -35,14 +35,18 @@ public final class PlayerSpitBarGuiLayer implements GuiLayer {
     @Override
     public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         final var player = Minecraft.getInstance().player;
-        if (player == null || player.isCreative() || player.isSpectator()) return;
+        if (Minecraft.getInstance().options.hideGui || player == null || player.isCreative() || player.isSpectator()) return;
         final var data = player.getData(SpitFightDataAttachmentTypes.PLAYER_SPIT_DATA);
         final int spitCount = data.getSpitCount();
         final int maxSpitCount = SpitFightConfig.PLAYER_SPIT_CAPACITY.getAsInt();
 
         final int middleX = guiGraphics.guiWidth() / 2;
-        final int y = 205;
+
+        final int y = guiGraphics.guiHeight() - Math.max(Minecraft.getInstance().gui.leftHeight, Minecraft.getInstance().gui.rightHeight);
         final var matrices = guiGraphics.pose();
+
+        //让物品名字高于口水条渲染
+        Minecraft.getInstance().gui.leftHeight += 12;
 
         matrices.pushMatrix();
 

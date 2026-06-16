@@ -5,5 +5,5 @@
   "spitfight.configuration.section.spitfight.common.toml": "Spit Fight Configs",
   "spitfight.configuration.section.spitfight.common.toml.title": "Spit Fight Configs",
 
-  "message.spitfight.notEnoughSpit": "You don't have enough spit to do this!"
+  "message.spitfight.notEnoughSpit": "You are too thirsty to do this."
 }

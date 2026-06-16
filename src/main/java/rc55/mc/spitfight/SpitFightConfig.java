@@ -14,12 +14,16 @@ public class SpitFightConfig {
             .defineInRange("playerSpitNaturalRegenerationSpeed", 1, 0, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue PLAYER_MAX_CHARGING_TICKS = BUILDER
-            .comment("How long can player charge without getting suffocate damage")
+            .comment("How long(in ticks) can player charge without getting suffocate damage")
             .defineInRange("playerMaxChargingTicks", 100, 20, Integer.MAX_VALUE);
 
     public static final ModConfigSpec.IntValue PLAYER_SPIT_MIN_COUNT = BUILDER
             .comment("How much spit will at least be consumed when a player spit once")
             .defineInRange("playerMinSpitCount", 10, 1, Integer.MAX_VALUE);
+
+    public static final ModConfigSpec.IntValue DRINK_REGEN_SPIT_COUNT = BUILDER
+            .comment("How much spit can player regenerate from drinking")
+            .defineInRange("drinkRegenerationSpitCount", 20, 0, Integer.MAX_VALUE);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 }

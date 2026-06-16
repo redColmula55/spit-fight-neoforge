@@ -12,6 +12,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.neoforge.network.PacketDistributor;
+import rc55.mc.spitfight.networking.s2c.SpitToFaceS2CPayload;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,7 +87,7 @@ public class SpitEntity extends LlamaSpit {
             }
             //命中脸
             if (bl && target instanceof ServerPlayer player) {
-                //TODO: 发包+处理显示效果
+                PacketDistributor.sendToPlayer(player, new SpitToFaceS2CPayload(this.strength));
             }
         }
 
