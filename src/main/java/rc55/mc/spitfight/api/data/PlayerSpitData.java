@@ -2,6 +2,7 @@ package rc55.mc.spitfight.api.data;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -37,6 +38,20 @@ public class PlayerSpitData implements ValueIOSerializable {
             return get(player);
         }
         throw new IllegalArgumentException("Trying to access player spit data for object that is not a player!");
+    }
+
+    /**
+     * 仅客户端会更新并使用这些值
+     * 服务端需直接查询配置
+     */
+    public static int clientStartX, clientStartZ, clientEndX, clientEndZ;
+
+    /**
+     * 仅限客户端进行判断
+     * 服务端调用 {@link SpitFightConfig#isEntityInAvailRange(Entity)}
+     */
+    private static boolean isClientInRange(Player player) {
+        return player.getX() > clientStartX && player.getX() < clientEndX && player.getZ() > clientStartZ && player.getZ() < clientEndZ;
     }
 
     private int spitCount = 100;
@@ -113,7 +128,7 @@ public class PlayerSpitData implements ValueIOSerializable {
      * 应仅在服务器端执行
      */
     public void tick() {
-        if (this.isClient) return;
+        if (this.isClient() || !this.isInRange()) return;
         boolean modified = false;
         if (this.isCharging()) {
             this.onCharging();
@@ -129,6 +144,14 @@ public class PlayerSpitData implements ValueIOSerializable {
         }
         if (modified) {
             this.player.setData(SpitFightDataAttachmentTypes.PLAYER_SPIT_DATA, this);
+        }
+    }
+
+    public boolean isInRange() {
+        if (this.isClient()) {
+            return isClientInRange(this.player);
+        } else {
+            return SpitFightConfig.isEntityInAvailRange(this.player);
         }
     }
 

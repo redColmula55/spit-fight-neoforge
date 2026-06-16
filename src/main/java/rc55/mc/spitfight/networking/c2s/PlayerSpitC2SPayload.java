@@ -46,6 +46,10 @@ public record PlayerSpitC2SPayload(int strength, Vec3 vector) implements CustomP
             if (spitData.getSpitCount() < SpitFightConfig.PLAYER_SPIT_MIN_COUNT.getAsInt() && !player.isCreative()) {
                 player.sendOverlayMessage(Utils.Translate.of(Utils.Translate.modKey("message", "notEnoughSpit")));
                 return;
+            } else if (!spitData.isInRange()) {
+                //限制在范围外玩家
+                player.sendOverlayMessage(Utils.Translate.of(Utils.Translate.modKey("message", "outOfRange")));
+                return;
             }
             final SpitEntity spit = new SpitEntity(world, player, spitData.getCountForSpit(strength));
 

@@ -1,9 +1,23 @@
 {
+  "entity.spitfight.spit": "Spit",
+
   "key.spitfight.spit": "Spit",
 
   "spitfight.configuration.title": "Spit Fight Configs",
   "spitfight.configuration.section.spitfight.common.toml": "Spit Fight Configs",
   "spitfight.configuration.section.spitfight.common.toml.title": "Spit Fight Configs",
 
-  "message.spitfight.notEnoughSpit": "You are too thirsty to do this."
+  "config.spitfight.playerSpitCapacity": "Spit bar length",
+  "config.spitfight.playerSpitNaturalRegenerationSpeed":"Regeneration Speed",
+  "config.spitfight.playerMaxChargeTicks":"Max chargeing ticks",
+  "config.spitfight.playerMinSpitCount":"Min spit count",
+  "config.spitfight.drinkRegenerationCount":"Drink regeneration amount",
+  "spitfight.configuration.availableRange": "TeaCon - Range this mod works in",
+  "spitfight.configuration.start": "Start pos",
+  "spitfight.configuration.end": "End pos",
+  "config.spitfight.availableRange.x":"X",
+  "config.spitfight.availableRange.z":"Z",
+
+  "message.spitfight.notEnoughSpit": "You are too thirsty to do this.",
+  "message.spitfight.outOfRange": "Not in usable range for this mod, unable to do this."
 }

@@ -37,6 +37,9 @@ public final class PlayerSpitBarGuiLayer implements GuiLayer {
         final var player = Minecraft.getInstance().player;
         if (Minecraft.getInstance().options.hideGui || player == null || player.isCreative() || player.isSpectator()) return;
         final var data = player.getData(SpitFightDataAttachmentTypes.PLAYER_SPIT_DATA);
+        //仅在范围内渲染
+        if (!data.isInRange()) return;
+
         final int spitCount = data.getSpitCount();
         final int maxSpitCount = SpitFightConfig.PLAYER_SPIT_CAPACITY.getAsInt();
 

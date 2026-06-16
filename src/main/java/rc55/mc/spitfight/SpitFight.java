@@ -19,6 +19,7 @@ import rc55.mc.spitfight.entity.SpitFightEntityTypes;
 import rc55.mc.spitfight.networking.c2s.PlayerDrinkWaterC2SPayload;
 import rc55.mc.spitfight.networking.c2s.PlayerSpitC2SPayload;
 import rc55.mc.spitfight.networking.c2s.PlayerStartChargeC2SPayload;
+import rc55.mc.spitfight.networking.s2c.UpdateAvailRangeS2CPayload;
 import rc55.mc.spitfight.networking.s2c.SpitToFaceS2CPayload;
 
 @Mod(SpitFight.MODID)
@@ -72,6 +73,12 @@ public class SpitFight {
                 SpitToFaceS2CPayload.TYPE,
                 SpitToFaceS2CPayload.STREAM_CODEC,
                 SpitToFaceS2CPayload::handle
+        );
+
+        registrar.commonToClient(
+                UpdateAvailRangeS2CPayload.TYPE,
+                UpdateAvailRangeS2CPayload.STREAM_CODEC,
+                UpdateAvailRangeS2CPayload::handle
         );
     }
 }

@@ -2,6 +2,7 @@ package rc55.mc.spitfight;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ClipContext;
@@ -16,13 +17,16 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import rc55.mc.spitfight.api.Utils;
 import rc55.mc.spitfight.api.data.PlayerSpitData;
 import rc55.mc.spitfight.api.data.SpitFightDataAttachmentTypes;
 import rc55.mc.spitfight.networking.c2s.PlayerDrinkWaterC2SPayload;
 import rc55.mc.spitfight.networking.c2s.PlayerSpitC2SPayload;
 import rc55.mc.spitfight.networking.c2s.PlayerStartChargeC2SPayload;
+import rc55.mc.spitfight.networking.s2c.UpdateAvailRangeS2CPayload;
 
 import static rc55.mc.spitfight.SpitFightClient.SPIT_KEY_COUNTER;
 
@@ -50,6 +54,18 @@ public final class SpitFightEvents {
                 PlayerSpitData.get(event.getEntity()).regenerateSpit(SpitFightConfig.DRINK_REGEN_SPIT_COUNT.getAsInt());
             }
         }
+
+        @SubscribeEvent
+        public static void updateClientAvailRange(PlayerEvent.PlayerLoggedInEvent event) {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                PacketDistributor.sendToPlayer(player, new UpdateAvailRangeS2CPayload(
+                        SpitFightConfig.AVAIL_RANGE_START_X.getAsInt(),
+                        SpitFightConfig.AVAIL_RANGE_START_Z.getAsInt(),
+                        SpitFightConfig.AVAIL_RANGE_END_X.getAsInt(),
+                        SpitFightConfig.AVAIL_RANGE_END_Z.getAsInt()
+                ));
+            }
+        }
     }
 
     @EventBusSubscriber(modid = SpitFight.MODID, value = Dist.CLIENT)
@@ -61,7 +77,7 @@ public final class SpitFightEvents {
             final var player = Minecraft.getInstance().player;
             if (player == null) return;
             final PlayerSpitData data = player.getData(SpitFightDataAttachmentTypes.PLAYER_SPIT_DATA);
-            if (!player.isCreative() && !player.isSpectator() && data.getSpitCount() <= 1) {
+            if (data.isInRange() && !player.isCreative() && !player.isSpectator() && data.getSpitCount() <= 1) {
                 event.setCanceled(true);
                 player.sendOverlayMessage(Utils.Translate.of(Utils.Translate.modKey("message", "notEnoughSpit")));
             }
@@ -98,6 +114,7 @@ public final class SpitFightEvents {
             final var player = Minecraft.getInstance().player;
             //空手松开右键时喝水
             if (player != null
+                    && PlayerSpitData.get(player).isInRange()
                     && event.getButton() == Minecraft.getInstance().options.keyUse.getKey().getValue()
                     && event.getAction() == InputConstants.RELEASE
                     && PlayerSpitData.get(player).isNotFull()
