@@ -56,6 +56,7 @@ public class PlayerSpitData implements ValueIOSerializable {
 
     private int spitCount = 100;
     private int chargeTick = -1;
+    private boolean modified = false;
 
     public int getSpitCount() {
         return spitCount;
@@ -95,6 +96,7 @@ public class PlayerSpitData implements ValueIOSerializable {
     public int getCountForSpit(int chargeTick) {
         int i = Math.min(Math.max(SpitFightConfig.PLAYER_SPIT_MIN_COUNT.getAsInt(), chargeTick), this.spitCount);
         this.spitCount -= i;
+        this.markDirty();
         return i;
     }
 
@@ -112,10 +114,12 @@ public class PlayerSpitData implements ValueIOSerializable {
 
     public void consumeSpit(int count) {
         this.spitCount = Math.max(0, this.spitCount - count);
+        this.markDirty();
     }
 
     public void regenerateSpit(int count) {
         this.spitCount = Math.min(SpitFightConfig.PLAYER_SPIT_CAPACITY.getAsInt(), this.spitCount + count);
+        this.markDirty();
     }
 
     public boolean isNotFull() {
@@ -129,21 +133,21 @@ public class PlayerSpitData implements ValueIOSerializable {
      */
     public void tick() {
         if (this.isClient() || !this.isInRange()) return;
-        boolean modified = false;
         if (this.isCharging()) {
             this.onCharging();
             if (this.chargeTick >= SpitFightConfig.PLAYER_MAX_CHARGING_TICKS.getAsInt()) {
                 this.player.hurt(this.player.damageSources().inWall(), 1f);
             }
-            modified = true;
+            this.markDirty();
         } else if (this.isNotFull()) {
             //每秒一次
             if (this.player.level().getGameTime() % 20 != 0) return;
             this.regenerateSpit(SpitFightConfig.PLAYER_SPIT_NATURAL_REGEN_SPEED.getAsInt());
-            modified = true;
+            this.markDirty();
         }
-        if (modified) {
+        if (this.modified) {
             this.player.setData(SpitFightDataAttachmentTypes.PLAYER_SPIT_DATA, this);
+            this.modified = false;
         }
     }
 
@@ -153,6 +157,10 @@ public class PlayerSpitData implements ValueIOSerializable {
         } else {
             return SpitFightConfig.isEntityInAvailRange(this.player);
         }
+    }
+
+    public void markDirty() {
+        this.modified = true;
     }
 
     public enum SyncHandler implements AttachmentSyncHandler<PlayerSpitData> {

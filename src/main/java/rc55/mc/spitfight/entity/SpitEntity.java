@@ -16,6 +16,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import rc55.mc.spitfight.networking.s2c.SpitToFaceS2CPayload;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 public class SpitEntity extends LlamaSpit {
@@ -47,8 +48,8 @@ public class SpitEntity extends LlamaSpit {
         final List<MobEffectInstance> ownerEffects = List.copyOf(owner.getActiveEffects());
         owner.removeAllEffects();
         ownerEffects.forEach(instance -> {
-            this.carriedEffects.add(effectWithDuration(instance, 5));
-            owner.addEffect(effectWithDuration(instance, instance.getDuration() - 5));
+            this.carriedEffects.add(effectWithDuration(instance, 100));
+            owner.addEffect(effectWithDuration(instance, instance.getDuration() - 100));
         });
     }
 
@@ -56,7 +57,7 @@ public class SpitEntity extends LlamaSpit {
     public static final String STRENGTH_KEY = "strength";
 
     private static MobEffectInstance effectWithDuration(MobEffectInstance effect, int duration) {
-        return new MobEffectInstance(effect.getEffect(), duration, effect.getAmplifier(), effect.isAmbient(), effect.isVisible(), effect.showIcon());
+        return new MobEffectInstance(effect.getEffect(), Math.max(1, duration), effect.getAmplifier(), effect.isAmbient(), effect.isVisible(), effect.showIcon());
     }
 
     @Override

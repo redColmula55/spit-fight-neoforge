@@ -114,6 +114,7 @@ public final class SpitFightEvents {
             final var player = Minecraft.getInstance().player;
             //空手松开右键时喝水
             if (player != null
+                    && !player.isSpectator()
                     && PlayerSpitData.get(player).isInRange()
                     && event.getButton() == Minecraft.getInstance().options.keyUse.getKey().getValue()
                     && event.getAction() == InputConstants.RELEASE

@@ -37,7 +37,7 @@ public class SpitFightClient {
     public static final KeyMapping SPIT_KEY = new KeyMapping(
             Utils.Translate.modKey("key", "spit"),
             InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_P,
+            GLFW.GLFW_KEY_Z,
             KeyMapping.Category.GAMEPLAY
     );
 

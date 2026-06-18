@@ -26,7 +26,7 @@ public record PlayerDrinkWaterC2SPayload() implements CustomPacketPayload {
             final var player = context.player();
             final var world = player.level();
             PlayerSpitData.get(context.player()).regenerateSpit(SpitFightConfig.DRINK_REGEN_SPIT_COUNT.getAsInt());
-            world.playSound(null, player, SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 1f, world.getRandom().nextFloat() * 0.8f + 0.2f);
+            world.playSound(null, player, SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 1f, world.getRandom().nextFloat() * 0.3f + 0.9f);
         });
     }
 }
