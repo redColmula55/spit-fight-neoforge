@@ -15,7 +15,7 @@ public class SpitFightEntityTypes {
 
     public static final DeferredHolder<EntityType<?>, EntityType<SpitEntity>> SPIT = register("spit",
             EntityType.Builder.<SpitEntity>of(SpitEntity::new, MobCategory.MISC)
-                    .sized(0.8f, 0.8f)
+                    .sized(0.3f, 0.3f)
                     .fireImmune()
     );
 

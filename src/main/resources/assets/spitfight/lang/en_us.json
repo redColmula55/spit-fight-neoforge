@@ -12,6 +12,8 @@
   "config.spitfight.playerMaxChargeTicks":"Max chargeing ticks",
   "config.spitfight.playerMinSpitCount":"Min spit count",
   "config.spitfight.drinkRegenerationCount":"Drink regeneration amount",
+  "config.spitfight.friendlyFire": "Friendly fire",
+  "config.spitfight.playerFriendlyFire": "Player spit each other",
   "spitfight.configuration.availableRange": "TeaCon - Range this mod works in",
   "spitfight.configuration.start": "Start pos",
   "spitfight.configuration.end": "End pos",

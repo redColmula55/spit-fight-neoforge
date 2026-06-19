@@ -12,6 +12,8 @@
   "config.spitfight.playerMaxChargeTicks":"蓄力时长（刻）",
   "config.spitfight.playerMinSpitCount":"最小消耗数",
   "config.spitfight.drinkRegenerationCount":"喝水恢复值",
+  "config.spitfight.friendlyFire": "同队误伤",
+  "config.spitfight.playerFriendlyFire": "玩家间伤害",
   "spitfight.configuration.availableRange": "TeaCon - 展览范围",
   "spitfight.configuration.start": "范围起始点（不含）",
   "spitfight.configuration.end": "范围结束点（不含）",

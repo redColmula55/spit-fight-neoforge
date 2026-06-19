@@ -101,7 +101,7 @@ public final class SpitFightEvents {
                 if (SPIT_KEY_COUNTER.get() > 0) {
                     //完成蓄力，发包
                     ClientPacketDistributor.sendToServer(new PlayerSpitC2SPayload(
-                            Math.max(SPIT_KEY_COUNTER.get(), 5),
+                            SPIT_KEY_COUNTER.get(),
                             player.pick(50.0, 0, false).getLocation()
                     ));
                 }

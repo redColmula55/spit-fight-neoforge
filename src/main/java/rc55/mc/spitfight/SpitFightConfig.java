@@ -35,6 +35,16 @@ public class SpitFightConfig {
             .translation(Utils.Translate.modKey("config", "drinkRegenerationCount"))
             .defineInRange("drinkRegenerationSpitCount", 20, 0, Integer.MAX_VALUE);
 
+    public static final ModConfigSpec.BooleanValue FRIENDLY_FIRE = BUILDER
+            .comment("Whether entities in the same team can hurt each other")
+            .translation(Utils.Translate.modKey("config", "friendlyFire"))
+            .define("friendlyFire", false);
+
+    public static final ModConfigSpec.BooleanValue PLAYER_FRIENDLY_FIRE = BUILDER
+            .comment("Whether players can hurt each other through spit")
+            .translation(Utils.Translate.modKey("config", "playerFriendlyFire"))
+            .define("playerFriendlyFire", true);
+
     public static final ModConfigSpec.IntValue AVAIL_RANGE_START_X = BUILDER
             .comment("TEACON - Defines area this mod works in, trying to use this mod outside of this range will be ignord.")
             .push("availableRange.start")
