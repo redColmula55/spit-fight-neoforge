@@ -3,6 +3,7 @@ package rc55.mc.spitfight;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ClipContext;
@@ -124,7 +125,7 @@ public final class SpitFightEvents {
                 final var world = player.level();
                 final var hitResult = Item.getPlayerPOVHitResult(world, player, ClipContext.Fluid.WATER);
                 //瞄准水，发包
-                if (hitResult.getType() == HitResult.Type.BLOCK) {
+                if (hitResult.getType() == HitResult.Type.BLOCK && world.getFluidState(hitResult.getBlockPos()).is(FluidTags.WATER)) {
                     ClientPacketDistributor.sendToServer(new PlayerDrinkWaterC2SPayload());
                 }
             }
