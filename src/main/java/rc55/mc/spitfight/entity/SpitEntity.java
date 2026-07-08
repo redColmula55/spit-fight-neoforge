@@ -142,11 +142,11 @@ public class SpitEntity extends LlamaSpit {
                             }
                         }
                     });
+                    target.hurt(
+                            this.damageSources().mobProjectile(this, owner),
+                            Mth.clamp(this.strength * 0.1f * (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE), 1f, 15f)
+                    );
                 }
-                target.hurt(
-                        this.damageSources().mobProjectile(this, owner),
-                        Mth.clamp(this.strength * 0.1f * (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE), 1f, 15f)
-                );
             }
 
             //头部高度
