@@ -51,8 +51,10 @@ public final class SpitFightEvents {
 
         @SubscribeEvent
         public static void playerDrinkWater(LivingEntityUseItemEvent.Finish event) {
-            if (event.getItem().is(Tags.Items.DRINKS) || event.getItem().is(Tags.Items.FOODS_SOUP)) {
-                PlayerSpitData.get(event.getEntity()).regenerateSpit(SpitFightConfig.DRINK_REGEN_SPIT_COUNT.getAsInt());
+            if (event.getEntity() instanceof Player player) {
+                if (event.getItem().is(Tags.Items.DRINKS) || event.getItem().is(Tags.Items.FOODS_SOUP)) {
+                    PlayerSpitData.get(player).regenerateSpit(SpitFightConfig.DRINK_REGEN_SPIT_COUNT.getAsInt());
+                }
             }
         }
 

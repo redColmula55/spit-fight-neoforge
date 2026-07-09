@@ -173,7 +173,10 @@ public class PlayerSpitData implements ValueIOSerializable {
 
         @Override
         public @Nullable PlayerSpitData read(IAttachmentHolder holder, RegistryFriendlyByteBuf buf, @Nullable PlayerSpitData previousValue) {
-            return holder.getData(SpitFightDataAttachmentTypes.PLAYER_SPIT_DATA).onSyncToClient(buf);
+            if (holder instanceof Player) {
+                return holder.getData(SpitFightDataAttachmentTypes.PLAYER_SPIT_DATA).onSyncToClient(buf);
+            }
+            return null;
         }
     }
 }
